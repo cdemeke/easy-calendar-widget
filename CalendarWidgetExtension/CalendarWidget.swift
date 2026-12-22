@@ -35,11 +35,17 @@ struct CalendarTimelineProvider: TimelineProvider {
 
     // MARK: - Private Helpers
 
-    /// Creates a calendar entry with precomputed month models
+    /// Creates a calendar entry with precomputed month models and current toggle state
     private func createEntry(for date: Date) -> CalendarWidgetEntry {
         let builder = CalendarMonthBuilder(referenceDate: date)
         let months = builder.buildSixMonthModels()
-        return CalendarWidgetEntry(date: date, months: months)
+        let prefs = CalendarWidgetPreferences.shared
+        return CalendarWidgetEntry(
+            date: date,
+            months: months,
+            showUSFederalHolidays: prefs.showUSFederalHolidays,
+            dimWeekends: prefs.dimWeekends
+        )
     }
 
     /// Calculates the next update time (1 minute after midnight)

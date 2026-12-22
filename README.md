@@ -11,6 +11,7 @@ A clean, minimal calendar widget for macOS that displays multiple months on your
 ## Features
 
 - **Multiple Layouts**: Small (1 month), Medium (2 months), Large (4 months), Extra Large (6 months), plus a compact **6-Month Calendar** (3×2 grid)
+- **Interactive Widget Toggles (macOS 14+)**: Toggle US Federal Holidays (with date highlights and an upcoming holidays footer) and Weekend dimming right underneath the calendar
 - **Connected Calendar Design**: Months share one clean panel with subtle dividers to maximize readable space
 - **Today Highlight**: Current day is visually highlighted for quick reference
 - **Daily Updates**: Automatically refreshes at midnight to update the current day

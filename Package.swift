@@ -22,13 +22,16 @@ let package = Package(
                 "CalendarWidgetBundle.swift",
                 "CalendarWidgetExtension.entitlements",
                 "Models/CalendarWidgetEntry.swift",
+                "Support/CalendarWidgetIntents.swift",
                 "Info.plist",
                 "Views"
             ],
             sources: [
                 "Builders/CalendarMonthBuilder.swift",
                 "Models/CalendarMonthModel.swift",
-                "Support/TimelineRefreshCalculator.swift"
+                "Support/CalendarWidgetPreferences.swift",
+                "Support/TimelineRefreshCalculator.swift",
+                "Support/USFederalHolidayProvider.swift"
             ]
         ),
         .testTarget(

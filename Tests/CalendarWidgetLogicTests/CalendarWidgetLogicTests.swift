@@ -82,6 +82,67 @@ final class CalendarWidgetLogicTests: XCTestCase {
         XCTAssertEqual(nextUpdate, makeDate(year: 2026, month: 3, day: 1, hour: 0, minute: 1, calendar: calendar))
     }
 
+    func testUSFederalHolidaysCoverAllElevenStatutoryHolidaysFor2026And2027() {
+        let calendar = makeCalendar(localeIdentifier: "en_US_POSIX", firstWeekday: 1)
+        let provider = USFederalHolidayProvider(calendar: calendar)
+
+        let holidays2026 = provider.holidays(forYear: 2026)
+        XCTAssertEqual(holidays2026.count, 11)
+        XCTAssertEqual(
+            holidays2026.map { "\($0.month)/\($0.day)" },
+            ["1/1", "1/19", "2/16", "5/25", "6/19", "7/4", "9/7", "10/12", "11/11", "11/26", "12/25"]
+        )
+
+        let holidays2027 = provider.holidays(forYear: 2027)
+        XCTAssertEqual(holidays2027.count, 11)
+        XCTAssertEqual(
+            holidays2027.map { "\($0.month)/\($0.day)" },
+            ["1/1", "1/18", "2/15", "5/31", "6/19", "7/4", "9/6", "10/11", "11/11", "11/25", "12/25"]
+        )
+    }
+
+    func testMonthBuilderPopulatesHolidaysAndWeekends() throws {
+        let calendar = makeCalendar(localeIdentifier: "en_US_POSIX", firstWeekday: 1)
+        let builder = CalendarMonthBuilder(calendar: calendar, referenceDate: makeDate(year: 2026, month: 12, day: 22, calendar: calendar))
+
+        let december = builder.buildMonthModel(monthOffset: 0)
+        XCTAssertEqual(december.holidays.map(\.name), ["Christmas Day"])
+
+        let days = visibleDays(in: december)
+        let christmas = try XCTUnwrap(days.first(where: { $0.dayNumber == 25 }))
+        XCTAssertEqual(christmas.holidayName, "Christmas Day")
+        XCTAssertTrue(christmas.isHoliday)
+        XCTAssertFalse(christmas.isWeekend)
+
+        let saturday = try XCTUnwrap(days.first(where: { $0.dayNumber == 26 }))
+        XCTAssertTrue(saturday.isWeekend)
+        XCTAssertFalse(saturday.isHoliday)
+
+        let tuesday = try XCTUnwrap(days.first(where: { $0.dayNumber == 22 }))
+        XCTAssertTrue(tuesday.isToday)
+        XCTAssertFalse(tuesday.isWeekend)
+    }
+
+    func testPreferencesPersistToggleState() throws {
+        let suiteName = "CalendarWidgetPreferencesTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let prefs = CalendarWidgetPreferences(defaults: defaults)
+        XCTAssertFalse(prefs.showUSFederalHolidays)
+        XCTAssertFalse(prefs.dimWeekends)
+
+        XCTAssertTrue(prefs.toggleUSFederalHolidays())
+        XCTAssertTrue(prefs.showUSFederalHolidays)
+        XCTAssertFalse(prefs.toggleUSFederalHolidays())
+        XCTAssertFalse(prefs.showUSFederalHolidays)
+
+        XCTAssertTrue(prefs.toggleDimWeekends())
+        XCTAssertTrue(prefs.dimWeekends)
+        XCTAssertFalse(prefs.toggleDimWeekends())
+        XCTAssertFalse(prefs.dimWeekends)
+    }
+
     private func visibleDays(in month: CalendarMonthModel) -> [CalendarDayModel] {
         month.weeks.flatMap(\.days).filter { !$0.isPlaceholder }
     }
