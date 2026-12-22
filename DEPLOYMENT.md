@@ -10,8 +10,9 @@ Before your first release, ensure these GitHub repository secrets are configured
 |--------|-------------|
 | `CERTIFICATE_P12` | Base64-encoded Developer ID Application certificate (.p12) |
 | `CERTIFICATE_PASSWORD` | Password used when exporting the .p12 |
-| `APPLE_ID` | Apple ID email for notarization |
-| `APPLE_ID_PASSWORD` | App-specific password (not your Apple ID password) |
+| `APP_STORE_CONNECT_API_KEY_P8` | Base64-encoded App Store Connect API private key (`.p8`) for notarization |
+| `APP_STORE_CONNECT_API_KEY_ID` | App Store Connect API Key ID |
+| `APP_STORE_CONNECT_ISSUER_ID` | App Store Connect API Issuer ID |
 | `APPLE_TEAM_ID` | Your Apple Developer Team ID (`TQV66JM3KL`) |
 
 ### Generating the secrets
@@ -22,7 +23,7 @@ Before your first release, ensure these GitHub repository secrets are configured
    base64 -i DeveloperID.p12 | pbcopy
    ```
    Paste the result into the `CERTIFICATE_P12` secret.
-3. **Create an app-specific password** at [appleid.apple.com](https://appleid.apple.com) under Sign-In and Security > App-Specific Passwords. Use this for `APPLE_ID_PASSWORD`.
+3. **Create an App Store Connect API key** in [App Store Connect](https://appstoreconnect.apple.com) under Users and Access > Integrations > App Store Connect API. Base64-encode the downloaded `.p8` file into `APP_STORE_CONNECT_API_KEY_P8` and save the Key ID and Issuer ID in `APP_STORE_CONNECT_API_KEY_ID` and `APP_STORE_CONNECT_ISSUER_ID`. (Unlike app-specific passwords, API keys are not revoked when you change your Apple Account password.)
 
 ## Releasing a new version
 
@@ -38,7 +39,7 @@ git tag v1.1.0
 git push origin v1.1.0
 ```
 
-That's it. Pushing a tag matching `v*` triggers the CI pipeline.
+That's it. Pushing a tag matching `v*` triggers the CI pipeline. You can also manually re-run a release for any existing tag from the **Build and Release DMG** workflow in GitHub Actions via `workflow_dispatch`.
 
 ## What the CI pipeline does
 
