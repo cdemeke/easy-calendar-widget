@@ -35,13 +35,13 @@ struct ContentView: View {
                 InstructionRow(
                     number: 2,
                     title: "Find the Widgets",
-                    description: "Search for \"Calendar\" to see the 1 Month, 2 Months, 4 Months, and 6 Months options."
+                    description: "Search for \"Easy Calendar\" or \"Calendar\" to find the Calendar and 6-Month Calendar widgets."
                 )
 
                 InstructionRow(
                     number: 3,
-                    title: "Choose a Layout",
-                    description: "Choose the layout that fits your space: 1 Month, 2 Months, 4 Months, or 6 Months."
+                    title: "Choose a Size",
+                    description: "Small shows 1 month, Medium shows 2 months, Large shows 4 months (or 6 months with 6-Month Calendar), and Extra Large shows 6 months."
                 )
 
                 InstructionRow(

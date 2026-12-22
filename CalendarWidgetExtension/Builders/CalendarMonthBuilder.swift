@@ -51,8 +51,10 @@ struct CalendarMonthBuilder {
 
         let title = monthTitle(for: targetDate)
         let weekdaySymbols = localizedWeekdaySymbols()
-        let weeks = buildWeeks(for: targetDate)
+        let holidaysByDay = USFederalHolidayProvider(calendar: calendar).holidaysByDay(year: year, month: month)
+        let weeks = buildWeeks(for: targetDate, holidaysByDay: holidaysByDay)
         let containsToday = calendar.isDate(targetDate, equalTo: today, toGranularity: .month)
+        let holidays = holidaysByDay.values.sorted { $0.day < $1.day }
 
         return CalendarMonthModel(
             id: "\(year)-\(month)",
@@ -61,7 +63,8 @@ struct CalendarMonthBuilder {
             title: title,
             weekdaySymbols: weekdaySymbols,
             weeks: weeks,
-            containsToday: containsToday
+            containsToday: containsToday,
+            holidays: holidays
         )
     }
 
@@ -94,7 +97,7 @@ struct CalendarMonthBuilder {
     }
 
     /// Builds all week rows for a given month
-    private func buildWeeks(for monthDate: Date) -> [CalendarWeekModel] {
+    private func buildWeeks(for monthDate: Date, holidaysByDay: [Int: CalendarHoliday]) -> [CalendarWeekModel] {
         // Get the first day of the month
         var components = calendar.dateComponents([.year, .month], from: monthDate)
         components.day = 1
@@ -129,12 +132,16 @@ struct CalendarMonthBuilder {
                     dayComponents.day = currentDay
                     let dayDate = calendar.date(from: dayComponents)
                     let isToday = dayDate.map { calendar.isDate($0, inSameDayAs: today) } ?? false
+                    let isWeekend = dayDate.map { calendar.isDateInWeekend($0) } ?? false
+                    let holidayName = holidaysByDay[currentDay]?.name
 
                     days.append(CalendarDayModel(
                         id: "\(components.year ?? 0)-\(components.month ?? 0)-\(currentDay)",
                         dayNumber: currentDay,
                         isToday: isToday,
                         isPlaceholder: false,
+                        isWeekend: isWeekend,
+                        holidayName: holidayName,
                         date: dayDate
                     ))
                     currentDay += 1

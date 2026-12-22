@@ -1,10 +1,24 @@
 import Foundation
 import WidgetKit
 
-/// The timeline entry containing precomputed month models
+/// The timeline entry containing precomputed month models and display options
 struct CalendarWidgetEntry: TimelineEntry {
     let date: Date
     let months: [CalendarMonthModel]
+    let showUSFederalHolidays: Bool
+    let dimWeekends: Bool
+
+    init(
+        date: Date,
+        months: [CalendarMonthModel],
+        showUSFederalHolidays: Bool = false,
+        dimWeekends: Bool = false
+    ) {
+        self.date = date
+        self.months = months
+        self.showUSFederalHolidays = showUSFederalHolidays
+        self.dimWeekends = dimWeekends
+    }
 
     /// Two months before current (index 0)
     var previousPreviousMonth: CalendarMonthModel { months[0] }

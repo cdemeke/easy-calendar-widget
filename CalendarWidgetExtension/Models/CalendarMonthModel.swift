@@ -8,7 +8,13 @@ struct CalendarDayModel: Identifiable, Hashable {
     let dayNumber: Int
     let isToday: Bool
     let isPlaceholder: Bool // Empty cell for grid alignment
+    let isWeekend: Bool
+    let holidayName: String?
     let date: Date?
+
+    var isHoliday: Bool {
+        holidayName != nil
+    }
 
     /// Accessibility label for VoiceOver
     var accessibilityLabel: String {
@@ -20,7 +26,11 @@ struct CalendarDayModel: Identifiable, Hashable {
         }
         let formatter = DateFormatter()
         formatter.dateStyle = .full
-        return formatter.string(from: date)
+        let formatted = formatter.string(from: date)
+        if let holidayName {
+            return "\(formatted), \(holidayName)"
+        }
+        return formatted
     }
 
     /// Creates an empty placeholder cell
@@ -30,6 +40,8 @@ struct CalendarDayModel: Identifiable, Hashable {
             dayNumber: 0,
             isToday: false,
             isPlaceholder: true,
+            isWeekend: false,
+            holidayName: nil,
             date: nil
         )
     }
@@ -53,6 +65,7 @@ struct CalendarMonthModel: Identifiable, Hashable {
     let weekdaySymbols: [String]
     let weeks: [CalendarWeekModel]
     let containsToday: Bool
+    let holidays: [CalendarHoliday]
 
     /// Accessibility label for the month
     var accessibilityLabel: String {

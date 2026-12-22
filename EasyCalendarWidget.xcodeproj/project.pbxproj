@@ -22,6 +22,9 @@
 		E10000190000000000000001 /* CalendarWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E100001A0000000000000001 /* CalendarWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E100003C0000000000000001 /* CalendarWidgetEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000410000000000000001 /* CalendarWidgetEntry.swift */; };
 		E100003D0000000000000001 /* TimelineRefreshCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000420000000000000001 /* TimelineRefreshCalculator.swift */; };
+		E10000500000000000000001 /* USFederalHolidayProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000530000000000000001 /* USFederalHolidayProvider.swift */; };
+		E10000510000000000000001 /* CalendarWidgetPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000540000000000000001 /* CalendarWidgetPreferences.swift */; };
+		E10000520000000000000001 /* CalendarWidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000550000000000000001 /* CalendarWidgetIntents.swift */; };
 		E100003E0000000000000001 /* CalendarWidgetLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000430000000000000001 /* CalendarWidgetLogicTests.swift */; };
 		E100003F0000000000000001 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E10000450000000000000001 /* XCTest.framework */; };
 /* End PBXBuildFile section */
@@ -77,6 +80,9 @@
 		E100003B0000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E10000410000000000000001 /* CalendarWidgetEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetEntry.swift; sourceTree = "<group>"; };
 		E10000420000000000000001 /* TimelineRefreshCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineRefreshCalculator.swift; sourceTree = "<group>"; };
+		E10000530000000000000001 /* USFederalHolidayProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USFederalHolidayProvider.swift; sourceTree = "<group>"; };
+		E10000540000000000000001 /* CalendarWidgetPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetPreferences.swift; sourceTree = "<group>"; };
+		E10000550000000000000001 /* CalendarWidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetIntents.swift; sourceTree = "<group>"; };
 		E10000430000000000000001 /* CalendarWidgetLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetLogicTests/CalendarWidgetLogicTests.swift; sourceTree = "<group>"; };
 		E10000440000000000000001 /* CalendarWidgetExtensionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CalendarWidgetExtensionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E10000450000000000000001 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = System/Library/Frameworks/XCTest.framework; sourceTree = SDKROOT; };
@@ -206,6 +212,9 @@
 			isa = PBXGroup;
 			children = (
 				E10000420000000000000001 /* TimelineRefreshCalculator.swift */,
+				E10000530000000000000001 /* USFederalHolidayProvider.swift */,
+				E10000540000000000000001 /* CalendarWidgetPreferences.swift */,
+				E10000550000000000000001 /* CalendarWidgetIntents.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -355,6 +364,9 @@
 				E100000B0000000000000001 /* CalendarMonthModel.swift in Sources */,
 				E100000D0000000000000001 /* CalendarMonthBuilder.swift in Sources */,
 				E100003D0000000000000001 /* TimelineRefreshCalculator.swift in Sources */,
+				E10000500000000000000001 /* USFederalHolidayProvider.swift in Sources */,
+				E10000510000000000000001 /* CalendarWidgetPreferences.swift in Sources */,
+				E10000520000000000000001 /* CalendarWidgetIntents.swift in Sources */,
 				E100000F0000000000000001 /* MonthView.swift in Sources */,
 				E10000110000000000000001 /* CalendarGridViews.swift in Sources */,
 			);
@@ -510,7 +522,7 @@
 				CODE_SIGN_ENTITLEMENTS = EasyCalendarWidget/EasyCalendarWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = TQV66JM3KL;
 				ENABLE_PREVIEWS = YES;
@@ -523,7 +535,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chrisdemeke.easycalendarwidget.dev;
 				PRODUCT_NAME = "EasyCalendarWidget - Dev";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -539,7 +551,7 @@
 				CODE_SIGN_ENTITLEMENTS = EasyCalendarWidget/EasyCalendarWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = TQV66JM3KL;
 				ENABLE_PREVIEWS = YES;
@@ -551,7 +563,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chrisdemeke.easycalendarwidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -567,7 +579,7 @@
 				CODE_SIGN_ENTITLEMENTS = CalendarWidgetExtension/CalendarWidgetExtension.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = TQV66JM3KL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CalendarWidgetExtension/Info.plist;
@@ -578,7 +590,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chrisdemeke.easycalendarwidget.dev.CalendarWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -593,9 +605,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = CalendarWidgetExtension/CalendarWidgetExtension.entitlements;
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = TQV66JM3KL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CalendarWidgetExtension/Info.plist;
@@ -606,7 +617,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chrisdemeke.easycalendarwidget.CalendarWidgetExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -619,7 +630,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = TQV66JM3KL;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -628,7 +639,7 @@
 					"@loader_path/../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chrisdemeke.easycalendarwidget.CalendarWidgetExtensionTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -640,7 +651,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = TQV66JM3KL;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -649,7 +660,7 @@
 					"@loader_path/../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chrisdemeke.easycalendarwidget.CalendarWidgetExtensionTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;

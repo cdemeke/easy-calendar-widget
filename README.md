@@ -10,7 +10,8 @@ A clean, minimal calendar widget for macOS that displays multiple months on your
 
 ## Features
 
-- **Clear Layout Options**: Choose **Calendar - 1 Month**, **Calendar - 2 Months**, **Calendar - 4 Months**, or **Calendar - 6 Months**
+- **Multiple Layouts**: Small (1 month), Medium (2 months), Large (4 months), Extra Large (6 months), plus a compact **6-Month Calendar** (3×2 grid)
+- **Interactive Widget Toggles (macOS 14+)**: Toggle US Federal Holidays (with date highlights and an upcoming holidays footer) and Weekend dimming right underneath the calendar
 - **Connected Calendar Design**: Months share one clean panel with subtle dividers to maximize readable space
 - **Today Highlight**: Current day is visually highlighted for quick reference
 - **Daily Updates**: Automatically refreshes at midnight to update the current day
@@ -41,8 +42,8 @@ A clean, minimal calendar widget for macOS that displays multiple months on your
 5. Add the widget to your desktop:
    - Right-click on your desktop
    - Select "Edit Widgets..."
-   - Search for "Calendar"
-   - Choose **Calendar - 1 Month**, **Calendar - 2 Months**, **Calendar - 4 Months**, or **Calendar - 6 Months**
+   - Search for "Easy Calendar" or "Calendar"
+   - Choose **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar**
    - Drag your preferred widget to your desktop
 
 ### Option 3: Build from Source
@@ -65,8 +66,8 @@ Requires Xcode 15.0+
 4. Add the widget to your desktop:
    - Right-click on your desktop
    - Select "Edit Widgets..."
-   - Search for "Calendar"
-   - Choose **Calendar - 1 Month**, **Calendar - 2 Months**, **Calendar - 4 Months**, or **Calendar - 6 Months**
+   - Search for "Easy Calendar" or "Calendar"
+   - Choose **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar**
    - Drag your preferred widget to your desktop
 
 ## Usage
@@ -75,8 +76,8 @@ Once installed, the host app provides instructions for adding the widget:
 
 1. Right-click on your desktop
 2. Select "Edit Widgets..."
-3. Search for **Calendar** in the widget gallery
-4. Choose **Calendar - 1 Month**, **Calendar - 2 Months**, **Calendar - 4 Months**, or **Calendar - 6 Months**
+3. Search for **Easy Calendar** or **Calendar** in the widget gallery
+4. Choose **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar**
 5. Drag your preferred widget to your desktop or Notification Center
 
 ## Project Structure

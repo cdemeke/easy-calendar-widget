@@ -8,6 +8,8 @@ struct MonthView: View {
     let model: CalendarMonthModel
     let size: WidgetSize
     var style: MonthViewStyle = .card
+    var showUSFederalHolidays: Bool = false
+    var dimWeekends: Bool = false
 
     @Environment(\.colorScheme) var colorScheme
 
@@ -18,6 +20,8 @@ struct MonthView: View {
                 .font(titleFont)
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .accessibilityLabel(model.accessibilityLabel)
 
             // Weekday header row
@@ -26,11 +30,17 @@ struct MonthView: View {
             // Day grid
             VStack(spacing: spacing.dayRow) {
                 ForEach(model.weeks) { week in
-                    WeekRowView(week: week, size: size)
+                    WeekRowView(
+                        week: week,
+                        size: size,
+                        showUSFederalHolidays: showUSFederalHolidays,
+                        dimWeekends: dimWeekends
+                    )
                 }
             }
         }
-        .padding(cardPadding)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, verticalPadding)
         .modifier(MonthViewSurfaceModifier(style: style, background: cardBackground, cornerRadius: cornerRadius, shadowColor: shadowColor, shadowRadius: shadowRadius, shadowY: shadowY))
     }
 
@@ -39,35 +49,44 @@ struct MonthView: View {
     private var titleFont: Font {
         switch size {
         case .small:
-            return .system(size: 11, weight: .semibold)
+            return .system(size: 10.5, weight: .semibold)
         case .medium:
-            return .system(size: 12, weight: .semibold)
+            return .system(size: 11.5, weight: .semibold)
         case .large:
-            return .system(size: 13, weight: .semibold)
+            return .system(size: 12.5, weight: .semibold)
         case .extraLarge:
-            return .system(size: 12, weight: .semibold)
+            return .system(size: 11.5, weight: .semibold)
         }
     }
 
     private var spacing: (vertical: CGFloat, dayRow: CGFloat) {
         switch size {
         case .small:
-            return (4, 2)
+            return (2.5, 1.5)
         case .medium:
-            return (5, 2)
+            return (3, 1.5)
         case .large:
-            return (6, 3)
+            return (3.5, 2)
         case .extraLarge:
-            return (4, 2)
+            return (3, 1.5)
         }
     }
 
-    private var cardPadding: CGFloat {
+    private var horizontalPadding: CGFloat {
         switch size {
         case .small: return 8
-        case .medium: return 10
-        case .large: return 12
-        case .extraLarge: return 8
+        case .medium: return 9
+        case .large: return 11
+        case .extraLarge: return 7
+        }
+    }
+
+    private var verticalPadding: CGFloat {
+        switch size {
+        case .small: return 5
+        case .medium: return 6
+        case .large: return 7
+        case .extraLarge: return 6
         }
     }
 
@@ -167,12 +186,19 @@ struct WeekdayHeaderView: View {
 struct WeekRowView: View {
     let week: CalendarWeekModel
     let size: WidgetSize
+    var showUSFederalHolidays: Bool = false
+    var dimWeekends: Bool = false
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(week.days) { day in
-                DayView(day: day, size: size)
-                    .frame(maxWidth: .infinity)
+                DayView(
+                    day: day,
+                    size: size,
+                    showUSFederalHolidays: showUSFederalHolidays,
+                    dimWeekends: dimWeekends
+                )
+                .frame(maxWidth: .infinity)
             }
         }
     }
@@ -180,26 +206,42 @@ struct WeekRowView: View {
 
 // MARK: - DayView
 
-/// Displays a single day cell with optional "today" highlight
+/// Displays a single day cell with optional "today", US holiday, and weekend styling
 struct DayView: View {
     let day: CalendarDayModel
     let size: WidgetSize
+    var showUSFederalHolidays: Bool = false
+    var dimWeekends: Bool = false
 
     @Environment(\.colorScheme) var colorScheme
+
+    private var isHighlightedHoliday: Bool {
+        showUSFederalHolidays && day.isHoliday && !day.isPlaceholder
+    }
 
     var body: some View {
         ZStack {
             if day.isToday {
                 Circle()
                     .fill(todayBackgroundColor)
-                    .frame(width: todayCircleSize, height: todayCircleSize)
+                    .frame(width: badgeCircleSize, height: badgeCircleSize)
+
+                if isHighlightedHoliday {
+                    Circle()
+                        .strokeBorder(holidayAccentColor, lineWidth: 1.25)
+                        .frame(width: badgeCircleSize, height: badgeCircleSize)
+                }
+            } else if isHighlightedHoliday {
+                Circle()
+                    .fill(holidayBackgroundColor)
+                    .frame(width: badgeCircleSize, height: badgeCircleSize)
             }
 
             if !day.isPlaceholder {
                 Text("\(day.dayNumber)")
                     .font(font)
-                    .fontWeight(day.isToday ? .bold : .regular)
-                    .foregroundStyle(day.isToday ? todayTextColor : .primary)
+                    .fontWeight(dayFontWeight)
+                    .foregroundStyle(dayTextColor)
             }
         }
         .frame(height: rowHeight)
@@ -207,33 +249,58 @@ struct DayView: View {
         .accessibilityHidden(day.isPlaceholder)
     }
 
-    // MARK: - Sizing
+    // MARK: - Sizing & Colors
 
     private var font: Font {
         switch size {
-        case .small: return .system(size: 9)
-        case .medium: return .system(size: 10)
-        case .large: return .system(size: 11)
-        case .extraLarge: return .system(size: 10)
+        case .small: return .system(size: 8.5)
+        case .medium: return .system(size: 9.5)
+        case .large: return .system(size: 10.5)
+        case .extraLarge: return .system(size: 9.5)
         }
     }
 
     private var rowHeight: CGFloat {
         switch size {
-        case .small: return 12
-        case .medium: return 14
-        case .large: return 16
-        case .extraLarge: return 13
+        case .small: return 11
+        case .medium: return 12
+        case .large: return 14
+        case .extraLarge: return 12.5
         }
     }
 
-    private var todayCircleSize: CGFloat {
+    private var badgeCircleSize: CGFloat {
         switch size {
-        case .small: return 13
-        case .medium: return 15
-        case .large: return 18
-        case .extraLarge: return 15
+        case .small: return 12.5
+        case .medium: return 13.5
+        case .large: return 16
+        case .extraLarge: return 14
         }
+    }
+
+    private var dayFontWeight: Font.Weight {
+        if day.isToday {
+            return .bold
+        }
+        if isHighlightedHoliday {
+            return .semibold
+        }
+        return .regular
+    }
+
+    private var dayTextColor: Color {
+        if day.isToday {
+            return todayTextColor
+        }
+        if isHighlightedHoliday {
+            return holidayAccentColor
+        }
+        if dimWeekends && day.isWeekend {
+            return colorScheme == .dark
+                ? Color.white.opacity(0.36)
+                : Color.black.opacity(0.34)
+        }
+        return .primary
     }
 
     private var todayBackgroundColor: Color {
@@ -246,6 +313,18 @@ struct DayView: View {
         colorScheme == .dark
             ? Color.white
             : Color.accentColor
+    }
+
+    private var holidayBackgroundColor: Color {
+        colorScheme == .dark
+            ? Color(red: 1.0, green: 0.38, blue: 0.34).opacity(0.24)
+            : Color(red: 0.90, green: 0.22, blue: 0.20).opacity(0.14)
+    }
+
+    private var holidayAccentColor: Color {
+        colorScheme == .dark
+            ? Color(red: 1.0, green: 0.56, blue: 0.52)
+            : Color(red: 0.78, green: 0.16, blue: 0.14)
     }
 }
 
