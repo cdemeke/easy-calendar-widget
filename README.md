@@ -1,109 +1,117 @@
 # Easy Calendar Widget
 
-A clean, minimal calendar widget for macOS that displays multiple months on your desktop or Notification Center.
+A clean, minimal macOS widget that keeps one to six months visible right on your desktop or in Notification Center.
 
-**[View the overview site](https://date.chrisdemeke.com)**
+**[Download on the Mac App Store](https://apps.apple.com/us/app/easy-calendar-widget/id6757369811?mt=12)** (Free) · **[Direct Download (DMG)](https://github.com/cdemeke/easy-calendar-widget/releases/latest)** · **[Overview Site](https://date.chrisdemeke.com)**
 
-## Download
-
-**[Download the latest release (DMG)](https://github.com/cdemeke/easy-calendar-widget/releases/latest)** — macOS 13.0+
+![Easy Calendar Widget in Light Mode and Dark Mode with US Holidays and Weekends toggles](img/widget-overview.png)
+*Large 4-month widget on macOS in Light Mode (default) and Dark Mode (with US Holidays and Weekends enabled)*
 
 ## Features
 
-- **Multiple Layouts**: Small (1 month), Medium (2 months), Large (4 months), Extra Large (6 months), plus a compact **6-Month Calendar** (3×2 grid)
-- **Interactive Widget Toggles (macOS 14+)**: Toggle US Federal Holidays (with date highlights and an upcoming holidays footer) and Weekend dimming right underneath the calendar
-- **Connected Calendar Design**: Months share one clean panel with subtle dividers to maximize readable space
-- **Today Highlight**: Current day is visually highlighted for quick reference
-- **Daily Updates**: Automatically refreshes at midnight to update the current day
-- **Dark Mode Support**: Adapts to your system appearance with light and dark themes
-- **Locale Aware**: Respects your system calendar settings for weekday order and date formatting
+- **Connected Multi-Month Panel**: Months share a single glass panel with subtle dividers to maximize readable space.
+- **Flexible Sizes**: Display 1, 2, 4, or 6 months across two widgets (`Calendar` and `6-Month Calendar`).
+- **Interactive Widget Toggles** *(macOS 14+)*:
+  - **US Holidays**: Highlights all 11 US federal holidays directly on the grid and lists upcoming holidays in a compact footer strip.
+  - **Weekends**: Subtly dims Saturday and Sunday so weekdays stand out at a glance.
+- **Today Highlight & Midnight Refresh**: Clearly marks the current date and updates automatically after local midnight.
+- **Light & Dark Mode**: Adapts seamlessly to your macOS appearance.
+- **Locale Aware**: Respects your system calendar's first day of the week and localized month/weekday formatting.
+- **Private & Lightweight**: Runs with no Dock icon, no external dependencies, no network requests, and no data collection. See [PRIVACY.md](PRIVACY.md).
 
-## Screenshots
+## Widget Layouts
 
-![Widget on Desktop](img/screenshot1.png)
-*Calendar widget in Large size, showing a 4-month view on the desktop*
+| Widget | Size | Months Shown | Layout | Minimum macOS |
+|---|---|---|---|---|
+| **Calendar** | Small | 1 (current) | Single month | macOS 13.0 |
+| **Calendar** | Medium | 2 (previous, current) | 2×1 | macOS 13.0 |
+| **Calendar** | Large | 4 (previous, current, next 2) | 2×2 | macOS 13.0 |
+| **Calendar** | Extra Large | 6 (previous 2, current, next 3) | 3×2 | macOS 14.0 |
+| **6-Month Calendar** | Large | 6 (previous 2, current, next 3) | Compact 3×2 | macOS 13.0 |
+
+![Small, Medium, Large 4-Month, and Compact 6-Month widget layouts](img/widget-layouts.png)
+*Small (1 month), Medium (2 months), Large Calendar (4 months), and Large 6-Month Calendar (compact 3×2)*
+
+![Extra Large 6-Month Calendar widget in Dark Mode](img/widget-extra-large.png)
+*Extra Large 6-month widget in Dark Mode with US Holidays and Weekends enabled (macOS 14+)*
 
 ## Requirements
 
-- macOS 13.0 or later
+- **macOS 13.0 (Ventura)** or later
+- **macOS 14.0 (Sonoma)** or later for interactive widget toggles and the Extra Large widget size
 
 ## Installation
 
-### Option 1: Mac App Store (Recommended)
+### Mac App Store (Recommended)
 
-[**Download on the Mac App Store**](https://apps.apple.com/app/easy-calendar-widget) *(Coming soon - pending review)*
+Install directly from the **[Mac App Store](https://apps.apple.com/us/app/easy-calendar-widget/id6757369811?mt=12)** for automatic updates.
 
-### Option 2: Direct Download
+### Direct Download (DMG)
 
-1. Go to the [Releases](https://github.com/cdemeke/easy-calendar-widget/releases/latest) page
-2. Download the latest `EasyCalendarWidget.dmg`
-3. Open the DMG and drag `EasyCalendarWidget.app` to your Applications folder
-4. Open the app once (it runs silently with no dock icon)
-5. Add the widget to your desktop:
-   - Right-click on your desktop
-   - Select "Edit Widgets..."
-   - Search for "Easy Calendar" or "Calendar"
-   - Choose **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar**
-   - Drag your preferred widget to your desktop
+1. Download the latest `EasyCalendarWidget.dmg` from [GitHub Releases](https://github.com/cdemeke/easy-calendar-widget/releases/latest).
+2. Open the DMG and drag `EasyCalendarWidget.app` into your `Applications` folder.
+3. Launch **Easy Calendar Widget** once to register the widget extension (you can close the setup window afterward).
 
-### Option 3: Build from Source
+### Build from Source
 
-Requires Xcode 15.0+
+Requires **Xcode 15.0+** on macOS 13.0+.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/cdemeke/easy-calendar-widget.git
-   cd easy-calendar-widget
-   ```
+```bash
+git clone https://github.com/cdemeke/easy-calendar-widget.git
+cd easy-calendar-widget
+open EasyCalendarWidget.xcodeproj
+```
 
-2. Open the project in Xcode:
-   ```bash
-   open EasyCalendarWidget.xcodeproj
-   ```
+Press **⌘R** in Xcode to build and run. Debug builds use a separate bundle ID and `Dev -` widget names so they can run side-by-side with the release app.
 
-3. Build and run the project (⌘R)
+To run the calendar logic unit tests from the command line:
 
-4. Add the widget to your desktop:
-   - Right-click on your desktop
-   - Select "Edit Widgets..."
-   - Search for "Easy Calendar" or "Calendar"
-   - Choose **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar**
-   - Drag your preferred widget to your desktop
+```bash
+swift test
+```
 
-## Usage
+## Adding the Widget
 
-Once installed, the host app provides instructions for adding the widget:
+1. Right-click your desktop and choose **Edit Widgets…** (or click the date/time in the menu bar to open Notification Center).
+2. Search for **Easy Calendar** or **Calendar**.
+3. Pick **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar** (Large).
+4. Drag the widget onto your desktop or Notification Center.
 
-1. Right-click on your desktop
-2. Select "Edit Widgets..."
-3. Search for **Easy Calendar** or **Calendar** in the widget gallery
-4. Choose **Calendar** (Small, Medium, Large, or Extra Large) or **6-Month Calendar**
-5. Drag your preferred widget to your desktop or Notification Center
+On macOS 14+, click **US Holidays** or **Weekends** in the widget footer at any time to toggle holiday highlights and weekend dimming.
 
 ## Project Structure
 
-```
-├── EasyCalendarWidget/              # Host application
-│   ├── EasyCalendarWidgetApp.swift  # App entry point
-│   └── ContentView.swift            # Setup instructions UI
+```text
+├── EasyCalendarWidget/                       # Host app (registers extension & shows setup guide)
+│   ├── EasyCalendarWidgetApp.swift           # App entry point & timeline reload
+│   └── ContentView.swift                     # Setup instructions window
 │
-├── CalendarWidgetExtension/         # Widget extension
-│   ├── CalendarWidget.swift         # Widget definition & timeline
-│   ├── Models/
-│   │   └── CalendarMonthModel.swift # Data models
+├── CalendarWidgetExtension/                  # WidgetKit extension
+│   ├── CalendarWidgetBundle.swift            # Widget bundle registration
+│   ├── CalendarWidget.swift                  # Widget definitions & daily timeline provider
 │   ├── Builders/
-│   │   └── CalendarMonthBuilder.swift # Calendar logic
+│   │   └── CalendarMonthBuilder.swift        # Locale-aware month & week grid builder
+│   ├── Models/
+│   │   ├── CalendarMonthModel.swift          # Day, week, and month models
+│   │   └── CalendarWidgetEntry.swift         # Widget timeline entry
+│   ├── Support/
+│   │   ├── CalendarWidgetIntents.swift       # AppIntents for interactive toggles (macOS 14+)
+│   │   ├── CalendarWidgetPreferences.swift   # Persisted toggle preferences
+│   │   ├── TimelineRefreshCalculator.swift   # Midnight refresh scheduling
+│   │   └── USFederalHolidayProvider.swift    # Statutory US federal holiday calculation
 │   └── Views/
-│       ├── MonthView.swift          # Single month view
-│       └── CalendarGridViews.swift  # Multi-month layouts
+│       ├── MonthView.swift                   # Single month grid & day cell styling
+│       └── CalendarGridViews.swift           # Connected multi-month layouts & footer bar
+│
+└── Tests/
+    └── CalendarWidgetLogicTests/             # SwiftPM unit tests for date & holiday logic
 ```
 
 ## Tech Stack
 
-- **Swift 5** & **SwiftUI**
-- **WidgetKit** for widget functionality
-- No external dependencies
+- **Swift 5**, **SwiftUI**, **WidgetKit**, and **AppIntents**
+- Zero external dependencies
 
 ## License
 
-MIT License - See [LICENSE](LICENSE) for details.
+MIT License — see [LICENSE](LICENSE) for details.
