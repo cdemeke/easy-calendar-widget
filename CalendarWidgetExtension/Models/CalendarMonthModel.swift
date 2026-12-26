@@ -1,5 +1,22 @@
 import Foundation
 
+/// Month positions relative to the month selected by the navigation controls.
+enum MonthRangeMode: String, CaseIterable, Sendable {
+    case includePrevious
+    case startOnCurrent
+
+    func offsets(for monthCount: Int) -> [Int] {
+        guard monthCount > 0 else { return [] }
+        let first: Int
+        switch (self, monthCount) {
+        case (.includePrevious, 2), (.includePrevious, 4): first = -1
+        case (.includePrevious, 6): first = -2
+        default: first = 0
+        }
+        return Array(first..<(first + monthCount))
+    }
+}
+
 // MARK: - CalendarDayModel
 
 /// Represents a single day in the calendar grid

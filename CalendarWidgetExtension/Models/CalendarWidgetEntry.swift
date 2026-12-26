@@ -1,40 +1,48 @@
 import Foundation
 import WidgetKit
 
-/// The timeline entry containing precomputed month models and display options
+/// The timeline entry containing only the months visible in this widget.
 struct CalendarWidgetEntry: TimelineEntry {
     let date: Date
-    let months: [CalendarMonthModel]
+    let size: WidgetSize
+    let rows: [[CalendarMonthModel]]
+    let monthOffset: Int
     let showUSFederalHolidays: Bool
     let dimWeekends: Bool
 
     init(
         date: Date,
-        months: [CalendarMonthModel],
+        size: WidgetSize,
+        rangeMode: MonthRangeMode = .includePrevious,
+        monthOffset: Int = 0,
         showUSFederalHolidays: Bool = false,
         dimWeekends: Bool = false
     ) {
         self.date = date
-        self.months = months
+        self.size = size
+        self.monthOffset = monthOffset
         self.showUSFederalHolidays = showUSFederalHolidays
         self.dimWeekends = dimWeekends
+
+        let (columns, rowCount) = size.gridDimensions
+        let months = CalendarMonthBuilder(referenceDate: date).buildMonthModels(
+            count: columns * rowCount,
+            rangeMode: rangeMode,
+            monthOffset: monthOffset
+        )
+        self.rows = (0..<rowCount).map { row in
+            Array(months.dropFirst(row * columns).prefix(columns))
+        }
     }
+}
 
-    /// Two months before current (index 0)
-    var previousPreviousMonth: CalendarMonthModel { months[0] }
-
-    /// Previous month (index 1)
-    var previousMonth: CalendarMonthModel { months[1] }
-
-    /// Current month (index 2)
-    var currentMonth: CalendarMonthModel { months[2] }
-
-    /// Next month (index 3)
-    var nextMonth: CalendarMonthModel { months[3] }
-
-    /// Month after next (index 4)
-    var nextNextMonth: CalendarMonthModel { months[4] }
-
-    /// Two months after next (index 5)
-    var nextNextNextMonth: CalendarMonthModel { months[5] }
+private extension WidgetSize {
+    var gridDimensions: (columns: Int, rows: Int) {
+        switch self {
+        case .small: return (1, 1)
+        case .medium: return (2, 1)
+        case .large: return (2, 2)
+        case .extraLarge: return (3, 2)
+        }
+    }
 }

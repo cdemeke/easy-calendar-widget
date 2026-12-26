@@ -12,6 +12,7 @@ struct MonthView: View {
     var dimWeekends: Bool = false
 
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     var body: some View {
         VStack(alignment: .leading, spacing: spacing.vertical) {
@@ -41,7 +42,17 @@ struct MonthView: View {
         }
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, verticalPadding)
-        .modifier(MonthViewSurfaceModifier(style: style, background: cardBackground, cornerRadius: cornerRadius, shadowColor: shadowColor, shadowRadius: shadowRadius, shadowY: shadowY))
+        .modifier(
+            MonthViewSurfaceModifier(
+                style: style,
+                isFullColor: widgetRenderingMode == .fullColor,
+                background: cardBackground,
+                cornerRadius: cornerRadius,
+                shadowColor: shadowColor,
+                shadowRadius: shadowRadius,
+                shadowY: shadowY
+            )
+        )
     }
 
     // MARK: - Sizing Properties
@@ -115,7 +126,9 @@ struct MonthView: View {
 
     @ViewBuilder
     private var cardBackground: some View {
-        if colorScheme == .dark {
+        if widgetRenderingMode != .fullColor {
+            Color.clear
+        } else if colorScheme == .dark {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay(
@@ -214,6 +227,7 @@ struct DayView: View {
     var dimWeekends: Bool = false
 
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     private var isHighlightedHoliday: Bool {
         showUSFederalHolidays && day.isHoliday && !day.isPlaceholder
@@ -225,16 +239,27 @@ struct DayView: View {
                 Circle()
                     .fill(todayBackgroundColor)
                     .frame(width: badgeCircleSize, height: badgeCircleSize)
+                    .widgetAccentable(widgetRenderingMode != .fullColor)
 
                 if isHighlightedHoliday {
                     Circle()
-                        .strokeBorder(holidayAccentColor, lineWidth: 1.25)
+                        .strokeBorder(todayHolidayRingColor, lineWidth: 1.25)
                         .frame(width: badgeCircleSize, height: badgeCircleSize)
                 }
             } else if isHighlightedHoliday {
-                Circle()
-                    .fill(holidayBackgroundColor)
-                    .frame(width: badgeCircleSize, height: badgeCircleSize)
+                if widgetRenderingMode == .fullColor {
+                    Circle()
+                        .fill(holidayBackgroundColor)
+                        .frame(width: badgeCircleSize, height: badgeCircleSize)
+                } else {
+                    Circle()
+                        .fill(Color.primary.opacity(0.08))
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color.primary.opacity(0.5), lineWidth: 0.75)
+                        )
+                        .frame(width: badgeCircleSize, height: badgeCircleSize)
+                }
             }
 
             if !day.isPlaceholder {
@@ -242,6 +267,7 @@ struct DayView: View {
                     .font(font)
                     .fontWeight(dayFontWeight)
                     .foregroundStyle(dayTextColor)
+                    .widgetAccentable(day.isToday && widgetRenderingMode != .fullColor)
             }
         }
         .frame(height: rowHeight)
@@ -293,9 +319,12 @@ struct DayView: View {
             return todayTextColor
         }
         if isHighlightedHoliday {
-            return holidayAccentColor
+            return widgetRenderingMode == .fullColor ? holidayAccentColor : .primary
         }
         if dimWeekends && day.isWeekend {
+            guard widgetRenderingMode == .fullColor else {
+                return Color.primary.opacity(0.45)
+            }
             return colorScheme == .dark
                 ? Color.white.opacity(0.36)
                 : Color.black.opacity(0.34)
@@ -304,15 +333,28 @@ struct DayView: View {
     }
 
     private var todayBackgroundColor: Color {
-        colorScheme == .dark
+        guard widgetRenderingMode == .fullColor else {
+            return Color.primary.opacity(0.24)
+        }
+        return colorScheme == .dark
             ? Color.accentColor.opacity(0.32)
             : Color.accentColor.opacity(0.16)
     }
 
     private var todayTextColor: Color {
-        colorScheme == .dark
+        guard widgetRenderingMode == .fullColor else {
+            return .primary
+        }
+        return colorScheme == .dark
             ? Color.white
             : Color.accentColor
+    }
+
+    private var todayHolidayRingColor: Color {
+        guard widgetRenderingMode == .fullColor else {
+            return Color.primary.opacity(0.85)
+        }
+        return holidayAccentColor
     }
 
     private var holidayBackgroundColor: Color {
@@ -360,6 +402,7 @@ enum MonthViewStyle {
 
 private struct MonthViewSurfaceModifier<Background: View>: ViewModifier {
     let style: MonthViewStyle
+    let isFullColor: Bool
     let background: Background
     let cornerRadius: CGFloat
     let shadowColor: Color
@@ -368,12 +411,12 @@ private struct MonthViewSurfaceModifier<Background: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         switch style {
-        case .card:
+        case .card where isFullColor:
             content
                 .background(background)
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .shadow(color: shadowColor, radius: shadowRadius, x: 0, y: shadowY)
-        case .connected:
+        case .card, .connected:
             content
         }
     }

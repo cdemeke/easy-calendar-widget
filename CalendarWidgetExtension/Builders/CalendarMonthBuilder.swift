@@ -20,19 +20,13 @@ struct CalendarMonthBuilder {
 
     // MARK: - Public API
 
-    /// Builds models for four consecutive months centered around the current month
-    /// - Returns: Array of [previous, current, next, nextNext] month models
-    func buildFourMonthModels() -> [CalendarMonthModel] {
-        return (-1...2).map { offset in
-            buildMonthModel(monthOffset: offset)
-        }
-    }
-
-    /// Builds models for six consecutive months centered around the current month
-    /// - Returns: Array of [prev2, previous, current, next, nextNext, nextNextNext] month models
-    func buildSixMonthModels() -> [CalendarMonthModel] {
-        return (-2...3).map { offset in
-            buildMonthModel(monthOffset: offset)
+    func buildMonthModels(
+        count: Int,
+        rangeMode: MonthRangeMode = .includePrevious,
+        monthOffset: Int = 0
+    ) -> [CalendarMonthModel] {
+        rangeMode.offsets(for: count).map { offset in
+            buildMonthModel(monthOffset: monthOffset + offset)
         }
     }
 
@@ -40,7 +34,9 @@ struct CalendarMonthBuilder {
     /// - Parameter monthOffset: Offset from current month (0 = current, -1 = previous, etc.)
     /// - Returns: The calendar month model
     func buildMonthModel(monthOffset: Int) -> CalendarMonthModel {
-        guard let targetDate = calendar.date(byAdding: .month, value: monthOffset, to: today) else {
+        // Anchor month arithmetic on day one, keeping today unchanged for highlighting.
+        guard let firstDay = calendar.dateInterval(of: .month, for: today)?.start,
+              let targetDate = calendar.date(byAdding: .month, value: monthOffset, to: firstDay) else {
             fatalError("Failed to calculate month with offset \(monthOffset)")
         }
 
@@ -73,11 +69,13 @@ struct CalendarMonthBuilder {
     /// Gets the localized month title (e.g., "January 2025")
     private func monthTitle(for date: Date) -> String {
         let formatter = DateFormatter()
+        formatter.locale = calendar.locale ?? .current
         formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = DateFormatter.dateFormat(
             fromTemplate: "MMMM yyyy",
             options: 0,
-            locale: calendar.locale ?? .current
+            locale: formatter.locale
         )
         return formatter.string(from: date)
     }
