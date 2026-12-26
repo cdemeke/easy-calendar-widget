@@ -3,54 +3,59 @@ import SwiftUI
 
 // MARK: - CalendarTimelineProvider
 
-/// Provides timeline entries for the calendar widget
-/// Updates daily after midnight to keep "today" accurate
+/// Both configurations use the same layout and refresh shortly after local midnight.
 struct CalendarTimelineProvider: TimelineProvider {
+    // The standalone six-month widget uses the 3×2 layout in a large family.
+    var fixedSize: WidgetSize? = nil
 
-    // MARK: - Placeholder
-
-    func placeholder(in context: Context) -> CalendarWidgetEntry {
-        createEntry(for: Date())
+    func placeholder(in context: TimelineProviderContext) -> CalendarWidgetEntry {
+        entry(in: context)
     }
 
-    // MARK: - Snapshot
-
-    func getSnapshot(in context: Context, completion: @escaping (CalendarWidgetEntry) -> Void) {
-        let entry = createEntry(for: Date())
-        completion(entry)
+    func getSnapshot(in context: TimelineProviderContext, completion: @escaping (CalendarWidgetEntry) -> Void) {
+        completion(entry(in: context))
     }
 
-    // MARK: - Timeline
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<CalendarWidgetEntry>) -> Void) {
-        let now = Date()
-        let entry = createEntry(for: now)
-
-        // Calculate next update time: shortly after local midnight
-        let nextUpdate = calculateNextUpdateDate(from: now)
-
-        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
-        completion(timeline)
+    func getTimeline(in context: TimelineProviderContext, completion: @escaping (Timeline<CalendarWidgetEntry>) -> Void) {
+        completion(timeline(for: entry(in: context)))
     }
 
-    // MARK: - Private Helpers
-
-    /// Creates a calendar entry with precomputed month models and current toggle state
-    private func createEntry(for date: Date) -> CalendarWidgetEntry {
-        let builder = CalendarMonthBuilder(referenceDate: date)
-        let months = builder.buildSixMonthModels()
+    private func entry(
+        in context: TimelineProviderContext,
+        rangeMode: MonthRangeMode = .includePrevious,
+        monthOffset: Int = 0
+    ) -> CalendarWidgetEntry {
         let prefs = CalendarWidgetPreferences.shared
         return CalendarWidgetEntry(
-            date: date,
-            months: months,
+            date: Date(),
+            size: fixedSize ?? WidgetSize(from: context.family),
+            rangeMode: rangeMode,
+            monthOffset: monthOffset,
             showUSFederalHolidays: prefs.showUSFederalHolidays,
             dimWeekends: prefs.dimWeekends
         )
     }
 
-    /// Calculates the next update time (1 minute after midnight)
-    private func calculateNextUpdateDate(from date: Date) -> Date {
-        TimelineRefreshCalculator().nextUpdateDate(from: date)
+    private func timeline(for entry: CalendarWidgetEntry) -> Timeline<CalendarWidgetEntry> {
+        let nextUpdate = TimelineRefreshCalculator().nextUpdateDate(from: entry.date)
+        return Timeline(entries: [entry], policy: .after(nextUpdate))
+    }
+}
+
+@available(macOS 14.0, *)
+extension CalendarTimelineProvider: AppIntentTimelineProvider {
+    func snapshot(for configuration: CalendarConfigurationIntent, in context: TimelineProviderContext) async -> CalendarWidgetEntry {
+        let offset = context.isPreview ? 0 : CalendarWidgetPreferences.shared.monthOffset
+        return entry(in: context, rangeMode: configuration.rangeMode, monthOffset: offset)
+    }
+
+    func timeline(for configuration: CalendarConfigurationIntent, in context: TimelineProviderContext) async -> Timeline<CalendarWidgetEntry> {
+        let currentEntry = entry(
+            in: context,
+            rangeMode: configuration.rangeMode,
+            monthOffset: CalendarWidgetPreferences.shared.monthOffset
+        )
+        return timeline(for: currentEntry)
     }
 }
 
@@ -92,7 +97,11 @@ struct CalendarWidget: Widget {
 
     @available(macOS 14.0, *)
     private func makeConfigurationModern() -> some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CalendarTimelineProvider()) { entry in
+        AppIntentConfiguration(
+            kind: kind,
+            intent: CalendarConfigurationIntent.self,
+            provider: CalendarTimelineProvider()
+        ) { entry in
             CalendarWidgetEntryView(entry: entry)
         }
         .configurationDisplayName(displayName)
@@ -148,8 +157,12 @@ struct SixMonthCalendarWidget: Widget {
 
     @available(macOS 14.0, *)
     private func makeConfigurationModern() -> some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CalendarTimelineProvider()) { entry in
-            SixMonthGridView(entry: entry)
+        AppIntentConfiguration(
+            kind: kind,
+            intent: CalendarConfigurationIntent.self,
+            provider: CalendarTimelineProvider(fixedSize: .extraLarge)
+        ) { entry in
+            CalendarWidgetEntryView(entry: entry)
         }
         .configurationDisplayName(displayName)
         .description(displayDescription)
@@ -158,8 +171,8 @@ struct SixMonthCalendarWidget: Widget {
     }
 
     private func makeConfigurationLegacy() -> some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CalendarTimelineProvider()) { entry in
-            SixMonthGridView(entry: entry)
+        StaticConfiguration(kind: kind, provider: CalendarTimelineProvider(fixedSize: .extraLarge)) { entry in
+            CalendarWidgetEntryView(entry: entry)
         }
         .configurationDisplayName(displayName)
         .description(displayDescription)

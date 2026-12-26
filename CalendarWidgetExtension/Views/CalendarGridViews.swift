@@ -26,56 +26,17 @@ extension View {
     }
 }
 
-// MARK: - SingleMonthView
+// MARK: - Widget Entry View
 
-/// Small widget: displays only the current month
-struct SingleMonthView: View {
+struct CalendarWidgetEntryView: View {
     let entry: CalendarWidgetEntry
 
     var body: some View {
         ConnectedMonthGridView(
-            rows: [[entry.currentMonth]],
-            size: .small,
+            rows: entry.rows,
+            size: entry.size,
             referenceDate: entry.date,
-            showUSFederalHolidays: entry.showUSFederalHolidays,
-            dimWeekends: entry.dimWeekends
-        )
-        .widgetBackground()
-    }
-}
-
-// MARK: - TwoMonthGridView
-
-/// Medium widget: displays previous and current month side by side
-struct TwoMonthGridView: View {
-    let entry: CalendarWidgetEntry
-
-    var body: some View {
-        ConnectedMonthGridView(
-            rows: [[entry.previousMonth, entry.currentMonth]],
-            size: .medium,
-            referenceDate: entry.date,
-            showUSFederalHolidays: entry.showUSFederalHolidays,
-            dimWeekends: entry.dimWeekends
-        )
-        .widgetBackground()
-    }
-}
-
-// MARK: - FourMonthGridView
-
-/// Large widget: displays all 4 months in a 2x2 grid
-struct FourMonthGridView: View {
-    let entry: CalendarWidgetEntry
-
-    var body: some View {
-        ConnectedMonthGridView(
-            rows: [
-                [entry.previousMonth, entry.currentMonth],
-                [entry.nextMonth, entry.nextNextMonth]
-            ],
-            size: .large,
-            referenceDate: entry.date,
+            monthOffset: entry.monthOffset,
             showUSFederalHolidays: entry.showUSFederalHolidays,
             dimWeekends: entry.dimWeekends
         )
@@ -87,10 +48,12 @@ private struct ConnectedMonthGridView: View {
     let rows: [[CalendarMonthModel]]
     let size: WidgetSize
     let referenceDate: Date
+    let monthOffset: Int
     let showUSFederalHolidays: Bool
     let dimWeekends: Bool
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     var body: some View {
         ZStack {
@@ -119,7 +82,11 @@ private struct ConnectedMonthGridView: View {
                             }
                         }
 
-                        ConnectedMonthGridDividers(columns: columnCount, rows: rowCount)
+                        ConnectedMonthGridDividers(
+                            columns: columnCount,
+                            rows: rowCount,
+                            separatorColor: separatorColor
+                        )
                     }
                 }
 
@@ -127,6 +94,7 @@ private struct ConnectedMonthGridView: View {
                     WidgetFooterView(
                         size: size,
                         holidays: displayHolidays,
+                        monthOffset: monthOffset,
                         showUSFederalHolidays: showUSFederalHolidays,
                         dimWeekends: dimWeekends,
                         separatorColor: separatorColor
@@ -156,15 +124,17 @@ private struct ConnectedMonthGridView: View {
     }
 
     private var separatorColor: Color {
-        colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.065)
+        guard widgetRenderingMode == .fullColor else {
+            return Color.primary.opacity(0.18)
+        }
+        return colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.065)
     }
 
     /// Holidays to display in the compact footer when holidays are toggled on.
-    /// Prefers upcoming holidays (including today) across the displayed months;
-    /// falls back to the latest visible holidays if all visible holidays have already passed.
+    /// When browsing, start at the first visible holiday, even in a past month.
     private var displayHolidays: [CalendarHoliday] {
         let allHolidays = rows.flatMap { $0 }.flatMap(\.holidays).sorted { $0.date < $1.date }
-        guard !allHolidays.isEmpty else { return [] }
+        if monthOffset != 0 { return Array(allHolidays.prefix(maxFooterHolidays)) }
 
         let startOfToday = Calendar.current.startOfDay(for: referenceDate)
         let upcoming = allHolidays.filter { $0.date >= startOfToday }
@@ -186,22 +156,27 @@ private struct ConnectedMonthGridSurface: View {
     let cornerRadius: CGFloat
 
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: gradientColors,
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+        if widgetRenderingMode == .fullColor {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: gradientColors,
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
                         )
-                    )
-            )
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .shadow(color: shadowColor, radius: shadowRadius, x: 0, y: shadowY)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .shadow(color: shadowColor, radius: shadowRadius, x: 0, y: shadowY)
+        } else {
+            Color.clear
+        }
     }
 
     private var gradientColors: [Color] {
@@ -226,8 +201,7 @@ private struct ConnectedMonthGridSurface: View {
 private struct ConnectedMonthGridDividers: View {
     let columns: Int
     let rows: Int
-
-    @Environment(\.colorScheme) var colorScheme
+    let separatorColor: Color
 
     var body: some View {
         GeometryReader { proxy in
@@ -248,10 +222,6 @@ private struct ConnectedMonthGridDividers: View {
             }
         }
     }
-
-    private var separatorColor: Color {
-        colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.065)
-    }
 }
 
 // MARK: - Interactive Footer Bar
@@ -260,6 +230,7 @@ private struct ConnectedMonthGridDividers: View {
 private struct WidgetFooterView: View {
     let size: WidgetSize
     let holidays: [CalendarHoliday]
+    let monthOffset: Int
     let showUSFederalHolidays: Bool
     let dimWeekends: Bool
     let separatorColor: Color
@@ -282,7 +253,7 @@ private struct WidgetFooterView: View {
             HStack(spacing: chipSpacing) {
                 Button(intent: ToggleUSFederalHolidaysIntent()) {
                     WidgetToggleChip(
-                        title: size == .small ? "Holidays" : "US Holidays",
+                        title: size == .medium ? "Holidays" : "US Holidays",
                         systemImage: showUSFederalHolidays ? "flag.fill" : "flag",
                         isOn: showUSFederalHolidays,
                         activeColor: holidayAccentColor,
@@ -291,6 +262,8 @@ private struct WidgetFooterView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Show US federal holidays")
+                .accessibilityValue(showUSFederalHolidays ? "On" : "Off")
 
                 Button(intent: ToggleWeekendsIntent()) {
                     WidgetToggleChip(
@@ -303,13 +276,21 @@ private struct WidgetFooterView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Dim weekends")
+                .accessibilityValue(dimWeekends ? "On" : "Off")
 
                 if size == .medium && showUSFederalHolidays && !holidays.isEmpty {
-                    Spacer(minLength: 4)
                     HolidaySummaryStrip(holidays: holidays, size: size)
-                } else if size != .small {
+                        .frame(maxWidth: .infinity)
+                } else {
                     Spacer(minLength: 0)
                 }
+
+                MonthNavigationView(
+                    monthOffset: monthOffset,
+                    size: size,
+                    separatorColor: separatorColor
+                )
             }
             .padding(.horizontal, horizontalPadding)
             .padding(.vertical, verticalPadding)
@@ -367,6 +348,168 @@ private struct WidgetFooterView: View {
     }
 }
 
+@available(macOS 14.0, *)
+private struct MonthNavigationView: View {
+    let monthOffset: Int
+    let size: WidgetSize
+    let separatorColor: Color
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
+
+    private var canStepBackward: Bool {
+        monthOffset > CalendarWidgetPreferences.monthOffsetBounds.lowerBound
+    }
+
+    private var canStepForward: Bool {
+        monthOffset < CalendarWidgetPreferences.monthOffsetBounds.upperBound
+    }
+
+    var body: some View {
+        HStack(spacing: size == .small ? 4 : 6) {
+            if monthOffset != 0 {
+                Button(intent: ResetMonthIntent()) {
+                    Text("Today")
+                        .font(.system(size: todayFontSize, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .foregroundStyle(todayForeground)
+                        .padding(.horizontal, todayHorizontalPadding)
+                        .padding(.vertical, todayVerticalPadding)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(todayBackground)
+                        )
+                        .overlay(
+                            Capsule(style: .continuous)
+                                .strokeBorder(todayBorderColor, lineWidth: 0.75)
+                        )
+                        .widgetAccentable(widgetRenderingMode != .fullColor)
+                }
+                .accessibilityLabel("Return to current month")
+            }
+
+            HStack(spacing: 0) {
+                Button(intent: ShiftMonthIntent(by: -1)) {
+                    Image(systemName: "chevron.backward")
+                        .font(.system(size: arrowIconSize, weight: .semibold))
+                        .foregroundStyle(arrowForeground(enabled: canStepBackward))
+                        .frame(width: arrowButtonWidth, height: arrowButtonHeight)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Previous month")
+                .disabled(!canStepBackward)
+
+                Rectangle()
+                    .fill(separatorColor)
+                    .frame(width: 1, height: arrowDividerHeight)
+                    .accessibilityHidden(true)
+
+                Button(intent: ShiftMonthIntent(by: 1)) {
+                    Image(systemName: "chevron.forward")
+                        .font(.system(size: arrowIconSize, weight: .semibold))
+                        .foregroundStyle(arrowForeground(enabled: canStepForward))
+                        .frame(width: arrowButtonWidth, height: arrowButtonHeight)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Next month")
+                .disabled(!canStepForward)
+            }
+            .background(
+                Capsule(style: .continuous)
+                    .fill(stepperBackground)
+            )
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(stepperBorderColor, lineWidth: 0.75)
+            )
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+    }
+
+    private var todayFontSize: CGFloat {
+        switch size {
+        case .small: return 8
+        case .medium: return 8.5
+        case .large: return 9.5
+        case .extraLarge: return 9
+        }
+    }
+
+    private var todayHorizontalPadding: CGFloat {
+        size == .small ? 5.5 : 7
+    }
+
+    private var todayVerticalPadding: CGFloat {
+        size == .small ? 2.5 : 3
+    }
+
+    private var arrowIconSize: CGFloat {
+        size == .small ? 8 : 8.5
+    }
+
+    private var arrowButtonWidth: CGFloat {
+        size == .small ? 18 : 20
+    }
+
+    private var arrowButtonHeight: CGFloat {
+        size == .small ? 16 : 18
+    }
+
+    private var arrowDividerHeight: CGFloat {
+        size == .small ? 9 : 10
+    }
+
+    private var todayForeground: Color {
+        guard widgetRenderingMode == .fullColor else {
+            return .primary
+        }
+        return colorScheme == .dark ? Color.white : Color.accentColor
+    }
+
+    private var todayBackground: Color {
+        guard widgetRenderingMode == .fullColor else {
+            return Color.primary.opacity(0.18)
+        }
+        return colorScheme == .dark
+            ? Color.accentColor.opacity(0.28)
+            : Color.accentColor.opacity(0.15)
+    }
+
+    private var todayBorderColor: Color {
+        guard widgetRenderingMode != .fullColor else {
+            return .clear
+        }
+        return Color.primary.opacity(0.32)
+    }
+
+    private var stepperBackground: Color {
+        guard widgetRenderingMode == .fullColor else {
+            return Color.primary.opacity(0.08)
+        }
+        return colorScheme == .dark ? Color.white.opacity(0.07) : Color.black.opacity(0.055)
+    }
+
+    private var stepperBorderColor: Color {
+        guard widgetRenderingMode != .fullColor else {
+            return .clear
+        }
+        return Color.primary.opacity(0.18)
+    }
+
+    private func arrowForeground(enabled: Bool) -> Color {
+        if widgetRenderingMode != .fullColor {
+            return enabled ? .primary : Color.primary.opacity(0.3)
+        }
+        if colorScheme == .dark {
+            return enabled ? Color.white.opacity(0.75) : Color.white.opacity(0.25)
+        } else {
+            return enabled ? Color.black.opacity(0.65) : Color.black.opacity(0.22)
+        }
+    }
+}
+
 private struct WidgetToggleChip: View {
     let title: String
     let systemImage: String
@@ -376,22 +519,52 @@ private struct WidgetToggleChip: View {
     let size: WidgetSize
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     var body: some View {
         HStack(spacing: size == .small ? 2.5 : 3.5) {
             Image(systemName: systemImage)
                 .font(.system(size: iconSize, weight: .semibold))
-            Text(title)
-                .font(.system(size: fontSize, weight: isOn ? .semibold : .medium))
-                .lineLimit(1)
+            if size != .small {
+                Text(title)
+                    .font(.system(size: fontSize, weight: isOn ? .semibold : .medium))
+                    .lineLimit(1)
+            }
         }
-        .foregroundStyle(isOn ? activeColor : inactiveForeground)
+        .fixedSize()
+        .foregroundStyle(chipForeground)
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, verticalPadding)
         .background(
             Capsule(style: .continuous)
-                .fill(isOn ? activeBackground : inactiveBackground)
+                .fill(chipBackground)
         )
+        .overlay(
+            Capsule(style: .continuous)
+                .strokeBorder(chipBorderColor, lineWidth: 0.75)
+        )
+        .widgetAccentable(isOn && widgetRenderingMode != .fullColor)
+    }
+
+    private var chipForeground: Color {
+        if widgetRenderingMode == .fullColor {
+            return isOn ? activeColor : inactiveForeground
+        }
+        return isOn ? .primary : .secondary
+    }
+
+    private var chipBackground: Color {
+        if widgetRenderingMode == .fullColor {
+            return isOn ? activeBackground : inactiveBackground
+        }
+        return isOn ? Color.primary.opacity(0.18) : Color.primary.opacity(0.08)
+    }
+
+    private var chipBorderColor: Color {
+        guard widgetRenderingMode != .fullColor, isOn else {
+            return .clear
+        }
+        return Color.primary.opacity(0.32)
     }
 
     private var fontSize: CGFloat {
@@ -405,7 +578,7 @@ private struct WidgetToggleChip: View {
 
     private var iconSize: CGFloat {
         switch size {
-        case .small: return 7
+        case .small: return 10
         case .medium: return 7.5
         case .large: return 8.5
         case .extraLarge: return 8
@@ -434,6 +607,7 @@ private struct HolidaySummaryStrip: View {
     let size: WidgetSize
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     private static let monthDayFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -446,6 +620,7 @@ private struct HolidaySummaryStrip: View {
             Circle()
                 .fill(dotColor)
                 .frame(width: 4.5, height: 4.5)
+                .widgetAccentable(widgetRenderingMode != .fullColor)
 
             Text(summaryText)
                 .font(.system(size: fontSize, weight: .medium))
@@ -476,30 +651,12 @@ private struct HolidaySummaryStrip: View {
     }
 
     private var dotColor: Color {
-        colorScheme == .dark
+        guard widgetRenderingMode == .fullColor else {
+            return .primary
+        }
+        return colorScheme == .dark
             ? Color(red: 1.0, green: 0.48, blue: 0.44)
             : Color(red: 0.85, green: 0.20, blue: 0.18)
-    }
-}
-
-// MARK: - SixMonthGridView
-
-/// Extra large widget: displays 6 months in a 3x2 grid
-struct SixMonthGridView: View {
-    let entry: CalendarWidgetEntry
-
-    var body: some View {
-        ConnectedMonthGridView(
-            rows: [
-                [entry.previousPreviousMonth, entry.previousMonth, entry.currentMonth],
-                [entry.nextMonth, entry.nextNextMonth, entry.nextNextNextMonth]
-            ],
-            size: .extraLarge,
-            referenceDate: entry.date,
-            showUSFederalHolidays: entry.showUSFederalHolidays,
-            dimWeekends: entry.dimWeekends
-        )
-        .widgetBackground()
     }
 }
 
@@ -508,9 +665,12 @@ struct SixMonthGridView: View {
 /// Consistent background for all widget sizes
 struct WidgetBackgroundView: View {
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
 
     var body: some View {
-        if colorScheme == .dark {
+        if widgetRenderingMode != .fullColor {
+            Color.clear
+        } else if colorScheme == .dark {
             // Dark mode: subtle dark gradient
             LinearGradient(
                 colors: [
@@ -534,58 +694,32 @@ struct WidgetBackgroundView: View {
     }
 }
 
-// MARK: - Widget Entry View
-
-/// Main entry point that switches based on widget family
-struct CalendarWidgetEntryView: View {
-    let entry: CalendarWidgetEntry
-
-    @Environment(\.widgetFamily) var widgetFamily
-
-    var body: some View {
-        switch widgetFamily {
-        case .systemSmall:
-            SingleMonthView(entry: entry)
-        case .systemMedium:
-            TwoMonthGridView(entry: entry)
-        case .systemLarge:
-            FourMonthGridView(entry: entry)
-        case .systemExtraLarge:
-            SixMonthGridView(entry: entry)
-        @unknown default:
-            TwoMonthGridView(entry: entry)
-        }
-    }
-}
-
 // MARK: - Preview Provider
 
 #if DEBUG
 struct CalendarWidgetPreviews: PreviewProvider {
     static var previews: some View {
-        let builder = CalendarMonthBuilder()
-        let months = builder.buildSixMonthModels()
-        let entry = CalendarWidgetEntry(date: Date(), months: months)
+        let now = Date()
 
         Group {
-            CalendarWidgetEntryView(entry: entry)
+            CalendarWidgetEntryView(entry: CalendarWidgetEntry(date: now, size: .small))
                 .previewContext(WidgetPreviewContext(family: .systemSmall))
                 .previewDisplayName("1 Month")
 
-            CalendarWidgetEntryView(entry: entry)
+            CalendarWidgetEntryView(entry: CalendarWidgetEntry(date: now, size: .medium))
                 .previewContext(WidgetPreviewContext(family: .systemMedium))
                 .previewDisplayName("2 Months")
 
-            CalendarWidgetEntryView(entry: entry)
+            CalendarWidgetEntryView(entry: CalendarWidgetEntry(date: now, size: .large))
                 .previewContext(WidgetPreviewContext(family: .systemLarge))
                 .previewDisplayName("4 Months")
 
             if #available(macOS 14.0, *) {
-                CalendarWidgetEntryView(entry: entry)
+                CalendarWidgetEntryView(entry: CalendarWidgetEntry(date: now, size: .extraLarge))
                     .previewContext(WidgetPreviewContext(family: .systemExtraLarge))
                     .previewDisplayName("6 Months")
 
-                CalendarWidgetEntryView(entry: entry)
+                CalendarWidgetEntryView(entry: CalendarWidgetEntry(date: now, size: .extraLarge))
                     .previewContext(WidgetPreviewContext(family: .systemExtraLarge))
                     .previewDisplayName("6 Months Dark")
                     .environment(\.colorScheme, .dark)
